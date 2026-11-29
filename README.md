@@ -1,75 +1,32 @@
 # Qarar
 
-**Qarar** is an open standard and high-throughput platform for portable business rules, visual authoring, database query pushdown, and explainable decisioning.
+[![npm version](https://img.shields.io/npm/v/@qarar/sdk)](https://www.npmjs.com/package/@qarar/sdk)
+[![CI](https://github.com/mshehata-dev/qarar/actions/workflows/ci.yml/badge.svg)](https://github.com/mshehata-dev/qarar/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Define a rule once as a portable JSON AST, and evaluate it anywhere: in-memory in JavaScript/TypeScript (>5.9M ops/sec), push it down directly into database queries (SQL, MongoDB), author it visually in React, or explain failure reasons to non-technical users in plain English.
-
----
-
-## Quick Navigation
-
-- 🗺️ **[Strategic Roadmap](ROADMAP.md)**: Product direction, upcoming milestones, and long-term vision.
-- 📊 **[Progress Tracker](PROGRESS.md)**: Real-time package readiness matrix, test coverage, and benchmark stats.
-- 📐 **[Rules of Changes](RULES_OF_CHANGES.md)**: Architectural invariants, git branching strategy, commit conventions, and quality gates.
-- 🤝 **[Contributing Guide](CONTRIBUTING.md)**: Developer setup and workflow guidelines.
-- 🔭 **[Project Vision](PROJECT_VISION.md)**: Core philosophy and long-term design principles.
+**Qarar** is a zero-dependency TypeScript/JavaScript business rules engine. Define a rule once using a fluent builder or a portable JSON AST, evaluate it in-memory at high throughput, explain why decisions passed or failed, and compile it directly into SQL or MongoDB queries.
 
 ---
 
-## What Qarar Provides
+## Highlights
 
-- **Deterministic Rule Evaluation**: In-memory rule engine with deep execution traces (`evaluate`, `compileRule`).
-- **Human-Readable Explainability**: Automated natural-language failure explanations (`explainFailures`) for operations and customer support.
-- **Decision Tables & Switch Cases**: Dynamic multi-branch evaluation with `first` or `all` match modes.
-- **Database Query Pushdown**: Compile portable rule ASTs directly into SQL (`WHERE` clauses) and MongoDB query filters.
-- **Fluent Rule Builder**: Type-safe chained API for declaring complex business logic (`rule().where().and().build()`).
-- **Visual Rule Builder**: Embeddable React component (`@qarar/react-builder`) driven by dynamic schema configurations.
-- **Interactive Playground & Documentation**: Full Astro Starlight documentation portal (`apps/docs`) and developer playground (`apps/playground`).
+- **Zero Runtime Dependencies** — lightweight and works in Node, Edge, and browsers.
+- **Fluent Rule Builder & JSON AST** — write clean TypeScript (`rule().where().and().build()`) or store/load validated JSON rules from a database.
+- **Explainable Decisions** — human-readable execution traces and failure reasons (`checkRule`, `explain`, `explainFailures`).
+- **Database Query Pushdown** — compile rule ASTs directly into SQL `WHERE` clauses and MongoDB filter objects.
+- **Decision Tables** — dynamic multi-branch evaluation with `first` or `all` match modes.
 
 ---
 
-## Monorepo Packages & Apps
-
-| Package / App | Path | Description |
-| :--- | :--- | :--- |
-| **`@qarar/sdk`** | `packages/sdk` | Primary public SDK exposing builder, engine, validator, and explainability. |
-| **`@qarar/spec`** | `packages/spec` | Portable JSON AST schemas, operator definitions, and Zod validators. |
-| **`@qarar/engine-js`** | `packages/engine-js` | High-throughput in-memory evaluation engine with execution traces. |
-| **`@qarar/explainability`** | `packages/explainability` | Natural-language explanation generator and failure triage extractor. |
-| **`@qarar/react-builder`** | `packages/react-builder` | Low-code React visual rule builder component. |
-| **`@qarar/theme`** | `packages/theme` | Unified design tokens and CSS themes (dark/light). |
-| **`@qarar/compiler-sql`** | `packages/compiler-sql` | Rule AST to SQL WHERE compiler (`snake`, `quote`, `path` column styles). |
-| **`@qarar/compiler-mongo`** | `packages/compiler-mongo` | Rule AST to MongoDB filter object compiler. |
-| **`@qarar/benchmark`** | `packages/benchmark` | High-throughput benchmarking suite and dataset generator. |
-| **`@qarar/playground`** | `apps/playground` | Vite + React interactive rule-testing studio. |
-| **`@qarar/docs`** | `apps/docs` | Astro Starlight documentation portal and interactive sandbox. |
-
----
-
-## Local Development
+## Install
 
 ```bash
-# 1. Install dependencies
-pnpm install
-
-# 2. Run typechecks & test suites across all packages
-pnpm run typecheck
-pnpm run test
-
-# 3. Build all packages and applications
-pnpm run build
-
-# 4. Run performance microbenchmarks
-pnpm bench:micro
-
-# 5. Launch local development servers
-pnpm --filter @qarar/playground dev  # Playground at http://localhost:5173
-pnpm --filter @qarar/docs dev        # Documentation at http://localhost:4321
+npm install @qarar/sdk
 ```
 
 ---
 
-## SDK Usage Example
+## Quick Start
 
 ```ts
 import { rule, checkRule, compileToSQL, compileToMongo } from "@qarar/sdk";
@@ -81,22 +38,53 @@ const loyaltyRule = rule("Gold Tier Loyalty Promotion")
   .and("customer.status").eq("active")
   .build();
 
-// 2. Evaluate against incoming data with one-shot check
+// 2. Evaluate against incoming data
 const input = { customer: { points: 1250, status: "active" } };
 const check = checkRule(loyaltyRule, input);
 
-console.log("Passed:", check.result); // true
+console.log("Passed:", check.result);   // true
 console.log("Failures:", check.reasons); // []
 
-// 3. Pushdown query to SQL or MongoDB
-const sql = compileToSQL(loyaltyRule, { columnStyle: "snake" });
-console.log("SQL WHERE:", sql.sql);
+// 3. Push down to SQL or MongoDB
+const { sql } = compileToSQL(loyaltyRule, { columnStyle: "snake" });
 // customer_points >= 1000 AND customer_status = 'active'
 
-const mongo = compileToMongo(loyaltyRule);
-console.log("Mongo Filter:", JSON.stringify(mongo.filter));
-// {"$and":[{"customer.points":{"$gte":1000}},{"customer.status":{"$eq":"active"}}]}
+const { filter } = compileToMongo(loyaltyRule);
+// { "$and": [{ "customer.points": { "$gte": 1000 } }, { "customer.status": { "$eq": "active" } }] }
 ```
+
+For full SDK documentation, operators, and subpath exports, see [`@qarar/sdk` README](packages/sdk/README.md).
+
+---
+
+## Local Development
+
+```bash
+# Install dependencies
+pnpm install
+
+# Run typechecks, tests, and build
+pnpm run typecheck
+pnpm run test
+pnpm run build
+
+# Run performance microbenchmarks
+pnpm bench:micro
+
+# Launch local playground & docs
+pnpm --filter @qarar/playground dev
+pnpm --filter @qarar/docs dev
+```
+
+---
+
+## Project & Contributing
+
+- [Contributing Guide](CONTRIBUTING.md) — developer setup and workflow guidelines
+- [Rules of Changes](RULES_OF_CHANGES.md) — architectural invariants, branching strategy, and quality gates
+- [Roadmap](ROADMAP.md) — product direction and upcoming milestones
+- [Progress Tracker](PROGRESS.md) — package readiness, test coverage, and benchmark stats
+- [Project Vision](PROJECT_VISION.md) — core philosophy and design principles
 
 ---
 

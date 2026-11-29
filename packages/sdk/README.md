@@ -1,12 +1,12 @@
 # @qarar/sdk
 
-Qarar SDK lets you define business rules as JSON, validate them, run them on input data, and explain why a decision passed or failed.
+A lightweight, **zero-dependency** TypeScript/JavaScript business rules engine. Define rules with a fluent builder or portable JSON AST, evaluate them in-memory, explain why decisions passed or failed, and compile them to SQL or MongoDB queries.
 
-Use it for:
-- eligibility checks
-- policy enforcement
-- risk gates
-- promotions and feature gating
+- **Zero runtime dependencies** — tiny footprint, works in Node, Edge, and browsers.
+- **Fluent Builder & JSON AST** — write clean code or store/load validated JSON rules from a database.
+- **Explainable Decisions** — get human-readable traces and failure reasons out of the box.
+- **Database Pushdown** — compile rules into SQL `WHERE` clauses or MongoDB filter objects.
+- **TypeScript-first** — full type inference and ESM subpath exports.
 
 ---
 
@@ -18,66 +18,15 @@ npm install @qarar/sdk
 
 ---
 
-## 5-Minute Start
+## Quick Start
+
+Build a rule using the fluent API, run it against your data, and inspect failures if it doesn't pass:
 
 ```ts
-import { safeValidateRule, evaluate, explainFailures } from "@qarar/sdk";
-
-const rule = {
-  id: "eligibility-check",
-  name: "Eligibility Check",
-  version: "1",
-  root: {
-    type: "and",
-    conditions: [
-      {
-        type: "gte",
-        left: { type: "field", path: "customer.age" },
-        right: { type: "number", value: 18 },
-      },
-      {
-        type: "in",
-        left: { type: "field", path: "customer.plan" },
-        right: {
-          type: "array",
-          values: [
-            { type: "string", value: "premium" },
-            { type: "string", value: "enterprise" },
-          ],
-        },
-      },
-    ],
-  },
-};
-
-const input = { customer: { age: 27, plan: "premium" } };
-
-const parsed = safeValidateRule(rule);
-if (!parsed.success) {
-  console.error(parsed.error.issues);
-  process.exit(1);
-}
-
-const evaluated = evaluate(parsed.data, input);
-console.log(evaluated.result); // true | false
-
-if (!evaluated.result) {
-  console.log(explainFailures(evaluated.trace)); // string[]
-}
-```
-
----
-
-## Fluent Rule Builder (Recommended)
-
-Instead of manually writing raw AST JSON, construct rules programmatically using the fluent builder API:
-
-```ts
-import { rule, where, or, evaluate } from "@qarar/sdk";
+import { rule, where, or, evaluate, explainFailures } from "@qarar/sdk";
 
 const eligibilityRule = rule("Customer Eligibility")
-  .id("eligibility-rule-1")
-  .description("Check customer age, plan, and country")
+  .id("eligibility-check")
   .where("customer.age").gte(18)
   .and("customer.plan").in(["premium", "enterprise"])
   .and(
@@ -88,354 +37,143 @@ const eligibilityRule = rule("Customer Eligibility")
   )
   .build();
 
-const result = evaluate(eligibilityRule, {
-  customer: { age: 25, plan: "premium", country: "EG" }
+const { result, trace } = evaluate(eligibilityRule, {
+  customer: { age: 27, plan: "premium", country: "EG" },
 });
 
-console.log(result.result); // true
-```
+console.log(result); // true
 
----
-
-
-## Mental Model
-
-- A rule is a top-level object: metadata + `root`.
-- `root` is a recursive tree (`RuleNode`).
-- `evaluate` returns:
-  - `result` (boolean decision)
-  - `trace` (full execution trace)
-- `explain` / `explainFailures` turn trace data into human-readable output.
-
-Top-level rule shape:
-
-```ts
-type Rule = {
-  id: string;
-  name: string;
-  description?: string;
-  version: string;
-  root: RuleNode;
-};
-```
-
----
-
-## Rule Syntax (Exact)
-
-### Comparison node
-
-```ts
-{
-  type:
-    | "eq" | "neq"
-    | "isNull" | "isNotNull"
-    | "gt" | "gte" | "lt" | "lte"
-    | "in" | "notIn"
-    | "contains" | "notContains"
-    | "startsWith" | "endsWith"
-    | "matches" | "notMatches",
-  left: ValueNode,
-  right: ValueNode
+if (!result) {
+  console.log(explainFailures(trace)); // ["customer.age >= 18 failed (got 16)"]
 }
 ```
 
-### Between node
-
-```ts
-{
-  type: "between",
-  left: ValueNode,
-  min: ValueNode,
-  max: ValueNode
-}
-```
-
-### Logical nodes
-
-```ts
-{ type: "and", conditions: RuleNode[] }
-{ type: "or", conditions: RuleNode[] }
-{ type: "not", condition: RuleNode }
-```
-
-### Value nodes
-
-```ts
-{ type: "field", path: "customer.age" }
-{ type: "string", value: "premium" }
-{ type: "number", value: 18 }
-{ type: "boolean", value: true }
-{ type: "null" }
-{ type: "array", values: ScalarValue[] } // scalar: string | number | boolean | null node
-```
-
 ---
 
-## API Reference
+## Explainability
 
-### `safeValidateRule(input)`
-
-Returns:
-
-```ts
-{ success: true; data: Rule } | { success: false; error: ValidationError }
-```
-
-Use this in production-friendly flows when you want validation errors instead of throws.
-
-### `validateRule(input)`
-
-Strict parse. Throws on invalid rule.
-
-### `evaluate(rule, data)`
-
-Runs decision logic against input data.
-
-- `rule`: `{ root: RuleNode }` (a full `Rule` object is valid)
-- `data`: `Record<string, unknown>`
-
-Returns:
-
-```ts
-{
-  result: boolean;
-  trace: TraceEntry;
-}
-```
-
-> Note: the decision boolean is `result` (not `passed`).
-
-### `explain(trace, options?)`
-
-Returns a formatted explanation **string**.
-
-```ts
-type ExplainOptions = {
-  fieldLabels?: Record<string, string>;
-  includePassing?: boolean; // default true
-  indent?: string;
-};
-```
-
-### `explainFailures(trace, options?)`
-
-Returns only failures as:
-
-```ts
-string[]
-```
-
----
-
-## Operator Cheat Sheet
-
-- Equality: `eq`, `neq`
-- Null checks: `isNull`, `isNotNull`
-- Numeric: `gt`, `gte`, `lt`, `lte`, `between`
-- Set membership: `in`, `notIn`
-- String: `contains`, `notContains`, `startsWith`, `endsWith`
-- Regex: `matches`, `notMatches`
-- Boolean composition: `and`, `or`, `not`
-
-Behavior notes:
-- String operators are case-insensitive in evaluation.
-- Regex operators use case-insensitive matching.
-- Missing field paths resolve to `undefined`.
-- `isNull` treats both `null` and `undefined` as null-like.
-
----
-
-## Practical Examples
-
-### 1) Basic equality rule
-
-```ts
-const rule = {
-  id: "status-active",
-  name: "Status Active",
-  version: "1",
-  root: {
-    type: "eq",
-    left: { type: "field", path: "account.status" },
-    right: { type: "string", value: "active" },
-  },
-};
-```
-
-### 2) Nested AND/OR gate
-
-```ts
-const rule = {
-  id: "risk-gate",
-  name: "Risk Gate",
-  version: "1",
-  root: {
-    type: "and",
-    conditions: [
-      {
-        type: "gte",
-        left: { type: "field", path: "transaction.amount" },
-        right: { type: "number", value: 5000 },
-      },
-      {
-        type: "or",
-        conditions: [
-          {
-            type: "eq",
-            left: { type: "field", path: "account.verified" },
-            right: { type: "boolean", value: false },
-          },
-          {
-            type: "in",
-            left: { type: "field", path: "transaction.country" },
-            right: {
-              type: "array",
-              values: [
-                { type: "string", value: "XX" },
-                { type: "string", value: "YY" },
-              ],
-            },
-          },
-        ],
-      },
-    ],
-  },
-};
-```
-
-### 3) Between range
-
-```ts
-const rule = {
-  id: "age-range",
-  name: "Age Range",
-  version: "1",
-  root: {
-    type: "between",
-    left: { type: "field", path: "user.age" },
-    min: { type: "number", value: 18 },
-    max: { type: "number", value: 75 },
-  },
-};
-```
-
-### 4) Explain full trace vs failures
+Turn any evaluation `trace` into a human-readable summary or a list of failing conditions:
 
 ```ts
 import { evaluate, explain, explainFailures } from "@qarar/sdk";
 
-const evaluated = evaluate(rule, input);
+const { trace } = evaluate(eligibilityRule, input);
 
-const fullText = explain(evaluated.trace, { includePassing: true });
-console.log(fullText); // string
+// Full formatted trace
+console.log(explain(trace, { includePassing: true }));
 
-const failuresOnly = explainFailures(evaluated.trace);
-console.log(failuresOnly); // string[]
+// Only failing conditions as string[]
+console.log(explainFailures(trace));
 ```
 
 ---
 
-## Common Mistakes (and Fixes)
+## SQL & MongoDB Pushdown
 
-### 1) Missing top-level fields
-
-Invalid:
+Compile any rule's AST directly into a database query:
 
 ```ts
-const badRule = {
-  type: "eq",
-  left: { type: "field", path: "x" },
-  right: { type: "number", value: 1 },
-};
+import { compileToSQL, compileToMongo } from "@qarar/sdk";
+
+// SQL WHERE clause
+const { sql } = compileToSQL(eligibilityRule.root, { columnStyle: "snake" });
+// e.g. customer_age >= 18 AND customer_plan IN ('premium', 'enterprise') ...
+
+// MongoDB filter
+const { filter } = compileToMongo(eligibilityRule.root);
+// e.g. { $and: [{ "customer.age": { $gte: 18 } }, ...] }
 ```
 
-Fix: wrap node under `root` and add `id`, `name`, `version`.
+---
 
-### 2) Using `result.passed`
+## Validating JSON Rules (DB / API)
 
-Invalid:
+When loading rules from a database, API request, or admin UI, validate them first with `safeValidateRule`:
 
 ```ts
-if (evaluated.passed) { ... }
+import { safeValidateRule, evaluate } from "@qarar/sdk";
+
+const parsed = safeValidateRule(untrustedJson);
+if (!parsed.success) {
+  console.error(parsed.error.issues);
+} else {
+  const { result } = evaluate(parsed.data, input);
+}
 ```
 
-Fix:
+> Use `validateRule(json)` if you prefer throwing on invalid input.
 
-```ts
-if (evaluated.result) { ... }
-```
+<details>
+<summary>Example raw JSON AST format</summary>
 
-### 3) `isNull` / `isNotNull` without `right`
-
-Current schema still requires `right` for comparison nodes.
-
-Use:
-
-```ts
+```json
 {
-  type: "isNull",
-  left: { type: "field", path: "customer.phone" },
-  right: { type: "null" }
-}
-```
-
----
-
-## Integration Pattern (Recommended)
-
-```ts
-import { safeValidateRule, evaluate, explainFailures } from "@qarar/sdk";
-
-export function runDecision(ruleInput: unknown, data: Record<string, unknown>) {
-  const parsed = safeValidateRule(ruleInput);
-  if (!parsed.success) {
-    return {
-      ok: false as const,
-      validationErrors: parsed.error.issues,
-    };
+  "id": "eligibility-check",
+  "name": "Customer Eligibility",
+  "version": "1",
+  "root": {
+    "type": "and",
+    "conditions": [
+      {
+        "type": "gte",
+        "left": { "type": "field", "path": "customer.age" },
+        "right": { "type": "number", "value": 18 }
+      },
+      {
+        "type": "in",
+        "left": { "type": "field", "path": "customer.plan" },
+        "right": {
+          "type": "array",
+          "values": [
+            { "type": "string", "value": "premium" },
+            { "type": "string", "value": "enterprise" }
+          ]
+        }
+      }
+    ]
   }
-
-  const evaluated = evaluate(parsed.data, data);
-  return {
-    ok: true as const,
-    result: evaluated.result,
-    trace: evaluated.trace,
-    failures: explainFailures(evaluated.trace),
-  };
 }
 ```
 
----
-
-## Playground Alignment
-
-This SDK syntax is the same syntax used by playground examples in:
-
-`apps/playground/src/examples.ts`
+</details>
 
 ---
 
-## Troubleshooting
+## Supported Operators
 
-### `safeValidateRule` fails
+| Category | Operators |
+| :--- | :--- |
+| **Equality** | `eq`, `neq` |
+| **Null checks** | `isNull`, `isNotNull` *(treats `null` & `undefined` as null)* |
+| **Numeric / Range** | `gt`, `gte`, `lt`, `lte`, `between` |
+| **Set membership** | `in`, `notIn` |
+| **String** *(case-insensitive)* | `contains`, `notContains`, `startsWith`, `endsWith` |
+| **Regex** *(case-insensitive)* | `matches`, `notMatches` |
+| **Logical** | `and`, `or`, `not` |
 
-Usually one of:
-- missing `id`, `name`, or `root`
-- invalid node shape (`conditions`/`condition` mismatch)
-- wrong value node format (for example, array values must be scalar nodes)
+---
 
-### Result does not match expectation
+## API & Subpath Exports
 
-Inspect trace:
+Everything is exported from `@qarar/sdk`, or you can import individual modules for smaller bundles:
 
-```ts
-console.log(JSON.stringify(evaluated.trace, null, 2));
-```
+| Import | Purpose |
+| :--- | :--- |
+| `@qarar/sdk` | Full SDK (`rule`, `evaluate`, `explain`, `compileToSQL`, `compileToMongo`, `decisionTable`, …) |
+| `@qarar/sdk/builder` | Fluent rule & decision table builders (`rule`, `where`, `and`, `or`, `not`, `decisionTable`) |
+| `@qarar/sdk/engine` | Evaluation & compilation (`evaluate`, `compileRule`, `evaluateDecisionTable`) |
+| `@qarar/sdk/spec` | JSON AST schemas & validation (`safeValidateRule`, `validateRule`) |
+| `@qarar/sdk/explainability` | Human-readable trace formatters (`explain`, `explainFailures`) |
+| `@qarar/sdk/sql` | SQL `WHERE` compiler (`compileToSQL`) |
+| `@qarar/sdk/mongo` | MongoDB filter compiler (`compileToMongo`) |
 
-Then compare `actual` and expected values on each comparison entry.
+---
 
-### Field path not found
+## Links
 
-If a field path does not exist in input, it resolves to `undefined`.  
-`isNull` treats `null` and `undefined` as null-like.
+- [GitHub Repository](https://github.com/mshehata-dev/qarar)
+- [Report an Issue](https://github.com/mshehata-dev/qarar/issues)
+
+## License
+
+MIT

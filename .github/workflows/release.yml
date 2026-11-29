@@ -135,7 +135,7 @@ jobs:
       - name: Pack @qarar/sdk
         run: |
           mkdir -p /tmp/npm-pack
-          pnpm --filter @qarar/sdk pack --pack-destination /tmp/npm-pack
+          (cd packages/sdk && pnpm pack --pack-destination /tmp/npm-pack)
 
       - name: Publish Packages to npm (OIDC Trusted Publishing)
         if: ${{ steps.determine_version.outputs.dry_run == 'false' }}

@@ -1,0 +1,59 @@
+# Qarar (@qarar/sdk)
+
+> Zero-dependency TypeScript/JavaScript business rules engine. Define rules once using a fluent builder or a portable JSON AST, evaluate them in-memory with human-readable explanations, and compile them directly into SQL `WHERE` clauses or MongoDB filter objects.
+
+- **npm:** https://www.npmjs.com/package/@qarar/sdk
+- **GitHub:** https://github.com/mshehata-dev/qarar
+- **Docs:** https://mshehata-dev.github.io/qarar/
+
+## Install
+
+```bash
+npm install @qarar/sdk
+```
+
+## Documentation
+
+### Getting Started
+- [Quickstart & Setup](https://mshehata-dev.github.io/qarar/getting-started/quickstart/): Install `@qarar/sdk`, build your first rule, and run evaluations.
+- [Live Playground](https://mshehata-dev.github.io/qarar/playground/): Interactive rule-testing studio in the browser.
+
+### Core Concepts
+- [Rule Engine & Evaluation](https://mshehata-dev.github.io/qarar/concepts/engine-and-evaluation/): In-memory evaluation, execution traces, and explainability (`explain`, `explainFailures`).
+- [Decision Tables & Switch Cases](https://mshehata-dev.github.io/qarar/concepts/decision-tables-switch-cases/): Multi-branch decision tables with `first` and `all` match modes.
+- [Database Query Pushdown](https://mshehata-dev.github.io/qarar/concepts/database-pushdown/): Compile rule ASTs to SQL `WHERE` clauses and MongoDB filters.
+- [Benchmarks & Performance](https://mshehata-dev.github.io/qarar/concepts/benchmarks-and-performance/): Throughput benchmarks and compiled rule optimization.
+
+### API Reference
+- [@qarar/sdk Reference](https://mshehata-dev.github.io/qarar/api/sdk/): Complete API reference for builder, validation, evaluation, explainability, SQL, and MongoDB compilers.
+
+### Production Recipes
+- [Express & Fastify Middleware](https://mshehata-dev.github.io/qarar/recipes/express-fastify/)
+- [Next.js Server & Client](https://mshehata-dev.github.io/qarar/recipes/nextjs-app-router/)
+- [NestJS Guards & Decorators](https://mshehata-dev.github.io/qarar/recipes/nestjs-guard/)
+- [Database Storage & Redis Cache](https://mshehata-dev.github.io/qarar/recipes/database-storage/)
+- [E-Commerce Pricing Matrix](https://mshehata-dev.github.io/qarar/recipes/ecommerce-discounts/)
+- [FinTech Fraud & Risk Gates](https://mshehata-dev.github.io/qarar/recipes/fintech-fraud-gate/)
+
+## Quick Example
+
+```ts
+import { rule, checkRule, compileToSQL, compileToMongo } from "@qarar/sdk";
+
+const loyaltyRule = rule("Gold Tier Loyalty Promotion")
+  .id("promo-gold-v1")
+  .where("customer.points").gte(1000)
+  .and("customer.status").eq("active")
+  .build();
+
+const check = checkRule(loyaltyRule, {
+  customer: { points: 1250, status: "active" },
+});
+// check.result === true, check.reasons === []
+
+const { sql } = compileToSQL(loyaltyRule, { columnStyle: "snake" });
+// customer_points >= 1000 AND customer_status = 'active'
+
+const { filter } = compileToMongo(loyaltyRule);
+// { "$and": [{ "customer.points": { "$gte": 1000 } }, { "customer.status": { "$eq": "active" } }] }
+```

@@ -38,6 +38,7 @@ jobs:
     if: "!contains(github.event.head_commit.message, '[skip ci]')"
     permissions:
       contents: write
+      id-token: write
 
     steps:
       - name: Checkout repository
@@ -54,12 +55,11 @@ jobs:
       - name: Install pnpm
         uses: pnpm/action-setup@v4
 
-      - name: Setup Node.js 22 & npm registry auth
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: 'pnpm'
-          registry-url: 'https://registry.npmjs.org'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -129,32 +129,25 @@ jobs:
             git push origin "v${NEW_VERSION}"
           fi
 
-      - name: Check NPM_TOKEN Secret
-        id: check_npm
-        shell: bash
-        run: |
-          if [ -z "${{ secrets.NPM_TOKEN }}" ]; then
-            echo "has_token=false" >> $GITHUB_OUTPUT
-            echo "::warning::NPM_TOKEN secret is NOT set in repository secrets. npm publish will be skipped."
-          else
-            echo "has_token=true" >> $GITHUB_OUTPUT
-          fi
+      - name: Ensure latest npm CLI for OIDC Trusted Publishing
+        run: npm install -g npm@latest
 
-      - name: Publish Packages to npm
-        if: ${{ steps.determine_version.outputs.dry_run == 'false' && steps.check_npm.outputs.has_token == 'true' }}
+      - name: Pack @qarar/sdk
         run: |
-          echo "🚀 Publishing public workspace packages to npm..."
-          pnpm -r publish --access public --no-git-checks
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          mkdir -p /tmp/npm-pack
+          pnpm --filter @qarar/sdk pack --pack-destination /tmp/npm-pack
+
+      - name: Publish Packages to npm (OIDC Trusted Publishing)
+        if: ${{ steps.determine_version.outputs.dry_run == 'false' }}
+        run: |
+          echo "🚀 Publishing @qarar/sdk to npm via OIDC Trusted Publishing..."
+          npm publish /tmp/npm-pack/*.tgz --access public
 
       - name: Publish Packages to npm (Dry Run)
         if: ${{ steps.determine_version.outputs.dry_run == 'true' }}
         run: |
-          echo "🏜️ Dry-run mode: checking publishable packages..."
-          pnpm -r publish --access public --dry-run --no-git-checks
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          echo "🏜️ Dry-run mode: verifying @qarar/sdk tarball..."
+          npm publish /tmp/npm-pack/*.tgz --access public --dry-run
 
       - name: Create GitHub Release
         if: ${{ steps.determine_version.outputs.dry_run == 'false' }}

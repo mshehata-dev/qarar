@@ -171,6 +171,8 @@ Everything is exported from `@qarar/sdk`, or you can import individual modules f
 
 ## Links
 
+- [Documentation](https://qarar-docs.pages.dev/)
+- [Live Playground](https://qarar-docs.pages.dev/playground/)
 - [GitHub Repository](https://github.com/mshehata-dev/qarar)
 - [Report an Issue](https://github.com/mshehata-dev/qarar/issues)
 

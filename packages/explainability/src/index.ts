@@ -64,33 +64,23 @@ function formatValue(value: unknown): string {
   return String(value);
 }
 
-function statusIcon(passed: boolean): string {
-  return passed ? "✅" : "❌";
-}
-
-// ---------------------------------------------------------------------------
-// Single-line sentence for a comparison
-// ---------------------------------------------------------------------------
-
 function comparisonSentence(entry: Extract<TraceEntry, { type: "comparison" }>, options: ExplainOptions): string {
   const field = formatField(entry.field, options.fieldLabels);
   const phrase = OPERATOR_PHRASES[entry.operator] ?? `must satisfy ${entry.operator}`;
   const expected = formatValue(entry.expected);
-  const icon = statusIcon(entry.passed);
 
   if (entry.passed) {
-    return `${icon} ${field} ${phrase} ${expected}`;
+    return `${field} ${phrase} ${expected}`;
   }
-  return `${icon} ${field} ${phrase} ${expected} (was ${formatValue(entry.actual)})`;
+  return `${field} ${phrase} ${expected} (was ${formatValue(entry.actual)})`;
 }
 
 function betweenSentence(entry: Extract<TraceEntry, { type: "between" }>, options: ExplainOptions): string {
   const field = formatField(entry.field, options.fieldLabels);
-  const icon = statusIcon(entry.passed);
   if (entry.passed) {
-    return `${icon} ${field} must be between ${formatValue(entry.min)} and ${formatValue(entry.max)}`;
+    return `${field} must be between ${formatValue(entry.min)} and ${formatValue(entry.max)}`;
   }
-  return `${icon} ${field} must be between ${formatValue(entry.min)} and ${formatValue(entry.max)} (was ${formatValue(entry.actual)})`;
+  return `${field} must be between ${formatValue(entry.min)} and ${formatValue(entry.max)} (was ${formatValue(entry.actual)})`;
 }
 
 // ---------------------------------------------------------------------------
@@ -116,13 +106,12 @@ function explainNode(
   }
 
   // Logical node
-  const icon = statusIcon(entry.passed);
   const label =
     entry.operator === "not"
-      ? `${icon} None of the following must be true:`
+      ? "None of the following must be true:"
       : entry.operator === "and"
-      ? `${icon} All of the following must be true:`
-      : `${icon} At least one of the following must be true:`;
+      ? "All of the following must be true:"
+      : "At least one of the following must be true:";
 
   const childLines = entry.children.flatMap((child) =>
     explainNode(child, options, depth + 1)
@@ -145,9 +134,9 @@ function explainNode(
  * @example
  * const { trace } = evaluate(rule, data);
  * console.log(explain(trace));
- * // ❌ All of the following must be true:
- * //   ❌ Age must be greater than 18 (was 16)
- * //   ✅ Plan must be "premium"
+ * // All of the following must be true:
+ * //   Age must be greater than 18 (was 16)
+ * //   Plan must be "premium"
  */
 export function explain(trace: TraceEntry, options: ExplainOptions = {}): string {
   return explainNode(trace, options, 0).join("\n");

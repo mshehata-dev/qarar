@@ -6,6 +6,8 @@
 
 **Qarar** is a zero-dependency TypeScript/JavaScript business rules engine. Define a rule once using a fluent builder or a portable JSON AST, evaluate it in-memory at high throughput, explain why decisions passed or failed, and compile it directly into SQL or MongoDB queries.
 
+**[Documentation](https://qarar-docs.pages.dev/) · [Live Playground](https://qarar-docs.pages.dev/playground/) · [API Reference](https://qarar-docs.pages.dev/api/sdk/)**
+
 ---
 
 ## Highlights

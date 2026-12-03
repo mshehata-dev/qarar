@@ -5,7 +5,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import react from '@astrojs/react';
 
-const site = process.env.DOCS_SITE || 'https://qarar.dev';
+const site = process.env.DOCS_SITE || 'https://qarar-docs.pages.dev';
 const base = process.env.DOCS_BASE !== undefined ? (process.env.DOCS_BASE || undefined) : undefined;
 
 function subpathPrefixPlugin() {

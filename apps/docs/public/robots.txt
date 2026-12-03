@@ -16,4 +16,4 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://mshehata-dev.github.io/qarar/sitemap-index.xml
+Sitemap: https://qarar-docs.pages.dev/sitemap-index.xml

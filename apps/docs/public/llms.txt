@@ -4,7 +4,7 @@
 
 - **npm:** https://www.npmjs.com/package/@qarar/sdk
 - **GitHub:** https://github.com/mshehata-dev/qarar
-- **Docs:** https://mshehata-dev.github.io/qarar/
+- **Docs:** https://qarar-docs.pages.dev/
 
 ## Install
 
@@ -15,25 +15,25 @@ npm install @qarar/sdk
 ## Documentation
 
 ### Getting Started
-- [Quickstart & Setup](https://mshehata-dev.github.io/qarar/getting-started/quickstart/): Install `@qarar/sdk`, build your first rule, and run evaluations.
-- [Live Playground](https://mshehata-dev.github.io/qarar/playground/): Interactive rule-testing studio in the browser.
+- [Quickstart & Setup](https://qarar-docs.pages.dev/getting-started/quickstart/): Install `@qarar/sdk`, build your first rule, and run evaluations.
+- [Live Playground](https://qarar-docs.pages.dev/playground/): Interactive rule-testing studio in the browser.
 
 ### Core Concepts
-- [Rule Engine & Evaluation](https://mshehata-dev.github.io/qarar/concepts/engine-and-evaluation/): In-memory evaluation, execution traces, and explainability (`explain`, `explainFailures`).
-- [Decision Tables & Switch Cases](https://mshehata-dev.github.io/qarar/concepts/decision-tables-switch-cases/): Multi-branch decision tables with `first` and `all` match modes.
-- [Database Query Pushdown](https://mshehata-dev.github.io/qarar/concepts/database-pushdown/): Compile rule ASTs to SQL `WHERE` clauses and MongoDB filters.
-- [Benchmarks & Performance](https://mshehata-dev.github.io/qarar/concepts/benchmarks-and-performance/): Throughput benchmarks and compiled rule optimization.
+- [Rule Engine & Evaluation](https://qarar-docs.pages.dev/concepts/engine-and-evaluation/): In-memory evaluation, execution traces, and explainability (`explain`, `explainFailures`).
+- [Decision Tables & Switch Cases](https://qarar-docs.pages.dev/concepts/decision-tables-switch-cases/): Multi-branch decision tables with `first` and `all` match modes.
+- [Database Query Pushdown](https://qarar-docs.pages.dev/concepts/database-pushdown/): Compile rule ASTs to SQL `WHERE` clauses and MongoDB filters.
+- [Benchmarks & Performance](https://qarar-docs.pages.dev/concepts/benchmarks-and-performance/): Throughput benchmarks and compiled rule optimization.
 
 ### API Reference
-- [@qarar/sdk Reference](https://mshehata-dev.github.io/qarar/api/sdk/): Complete API reference for builder, validation, evaluation, explainability, SQL, and MongoDB compilers.
+- [@qarar/sdk Reference](https://qarar-docs.pages.dev/api/sdk/): Complete API reference for builder, validation, evaluation, explainability, SQL, and MongoDB compilers.
 
 ### Production Recipes
-- [Express & Fastify Middleware](https://mshehata-dev.github.io/qarar/recipes/express-fastify/)
-- [Next.js Server & Client](https://mshehata-dev.github.io/qarar/recipes/nextjs-app-router/)
-- [NestJS Guards & Decorators](https://mshehata-dev.github.io/qarar/recipes/nestjs-guard/)
-- [Database Storage & Redis Cache](https://mshehata-dev.github.io/qarar/recipes/database-storage/)
-- [E-Commerce Pricing Matrix](https://mshehata-dev.github.io/qarar/recipes/ecommerce-discounts/)
-- [FinTech Fraud & Risk Gates](https://mshehata-dev.github.io/qarar/recipes/fintech-fraud-gate/)
+- [Express & Fastify Middleware](https://qarar-docs.pages.dev/recipes/express-fastify/)
+- [Next.js Server & Client](https://qarar-docs.pages.dev/recipes/nextjs-app-router/)
+- [NestJS Guards & Decorators](https://qarar-docs.pages.dev/recipes/nestjs-guard/)
+- [Database Storage & Redis Cache](https://qarar-docs.pages.dev/recipes/database-storage/)
+- [E-Commerce Pricing Matrix](https://qarar-docs.pages.dev/recipes/ecommerce-discounts/)
+- [FinTech Fraud & Risk Gates](https://qarar-docs.pages.dev/recipes/fintech-fraud-gate/)
 
 ## Quick Example
 

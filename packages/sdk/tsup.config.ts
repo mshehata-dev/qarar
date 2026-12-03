@@ -1,5 +1,13 @@
 import { defineConfig } from "tsup";
 
+const internalPackages = [
+  "@qarar/spec",
+  "@qarar/engine-js",
+  "@qarar/explainability",
+  "@qarar/compiler-sql",
+  "@qarar/compiler-mongo",
+];
+
 export default defineConfig({
   entry: [
     "src/index.ts",
@@ -12,15 +20,11 @@ export default defineConfig({
     "src/schema.ts",
   ],
   format: ["esm"],
-  dts: true,
+  dts: {
+    resolve: true,
+  },
   clean: true,
-  sourcemap: true,
+  sourcemap: false,
   splitting: false,
-  noExternal: [
-    "@qarar/spec",
-    "@qarar/engine-js",
-    "@qarar/explainability",
-    "@qarar/compiler-sql",
-    "@qarar/compiler-mongo",
-  ],
+  noExternal: internalPackages,
 });

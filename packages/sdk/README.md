@@ -44,7 +44,7 @@ const { result, trace } = evaluate(eligibilityRule, {
 console.log(result); // true
 
 if (!result) {
-  console.log(explainFailures(trace)); // ["customer.age >= 18 failed (got 16)"]
+  console.log(explainFailures(trace)); // ["Age must be at least 18 (was 16)"]
 }
 ```
 

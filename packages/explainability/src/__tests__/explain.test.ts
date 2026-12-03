@@ -50,30 +50,22 @@ const passedBetween: TraceEntry = {
 describe("explain — single comparisons", () => {
   it("formats a passing comparison", () => {
     const text = explain(passedAge);
-    expect(text).toContain("✅");
-    expect(text).toContain("greater than");
-    expect(text).toContain("18");
+    expect(text).toBe("Age must be greater than 18");
   });
 
   it("formats a failing comparison with actual value", () => {
     const text = explain(failedAge);
-    expect(text).toContain("❌");
-    expect(text).toContain("greater than");
-    expect(text).toContain("was 16");
+    expect(text).toBe("Age must be greater than 18 (was 16)");
   });
 
   it("formats a passing between", () => {
     const text = explain(passedBetween);
-    expect(text).toContain("✅");
-    expect(text).toContain("between");
-    expect(text).toContain("18");
-    expect(text).toContain("65");
+    expect(text).toBe("Age must be between 18 and 65");
   });
 
   it("formats a failing between with actual value", () => {
     const text = explain(failedBetween);
-    expect(text).toContain("❌");
-    expect(text).toContain("was 10");
+    expect(text).toBe("Age must be between 18 and 65 (was 10)");
   });
 });
 
@@ -87,8 +79,10 @@ describe("explain — logical groups", () => {
     };
     const text = explain(trace);
     expect(text).toContain("All of the following must be true");
-    expect(text).toContain("❌");
-    expect(text).toContain("✅");
+    expect(text).toContain("Age must be greater than 18 (was 16)");
+    expect(text).toContain('Plan must be "premium"');
+    expect(text).not.toContain("❌");
+    expect(text).not.toContain("✅");
   });
 
   it("OR group shows 'At least one'", () => {
@@ -156,8 +150,7 @@ describe("explainFailures", () => {
     };
     const failures = explainFailures(trace);
     expect(failures).toHaveLength(1);
-    expect(failures[0]).toContain("❌");
-    expect(failures[0]).toContain("was 16");
+    expect(failures[0]).toBe("Age must be greater than 18 (was 16)");
   });
 
   it("returns empty array when all pass", () => {

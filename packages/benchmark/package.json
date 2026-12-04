@@ -1,6 +1,6 @@
 {
   "name": "@qarar/benchmark",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "description": "High-throughput performance benchmarking and large dataset stress testing suite for Qarar",
   "type": "module",

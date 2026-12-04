@@ -72,9 +72,11 @@ To maintain millions of evaluations per second, keep compiled closures in local 
 
 ```ts
 // src/services/ruleEngineCache.ts
-import { compileRule, type Rule, type CompiledRule } from "@qarar/sdk";
+import { compileRule, type Rule } from "@qarar/sdk";
 import Redis from "ioredis";
 import { pgPool } from "../db";
+
+type CompiledRule = ReturnType<typeof compileRule>;
 
 const redisSubscriber = new Redis(process.env.REDIS_URL!);
 const localCompiledCache = new Map<string, CompiledRule>();

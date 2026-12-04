@@ -4,7 +4,7 @@
 [![CI](https://github.com/mshehata-dev/qarar/actions/workflows/ci.yml/badge.svg)](https://github.com/mshehata-dev/qarar/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**Qarar** is a zero-dependency TypeScript/JavaScript business rules engine. Define a rule once using a fluent builder or a portable JSON AST, evaluate it in-memory at high throughput, explain why decisions passed or failed, and compile it directly into SQL or MongoDB queries.
+**Qarar** is a zero-dependency, **JSON-first** business rules engine for JavaScript and TypeScript. Store rules as portable JSON ASTs in your database, evaluate them in-memory at high throughput, explain why decisions passed or failed, and compile them directly into SQL or MongoDB queries.
 
 **[Documentation](https://qarar-docs.pages.dev/) · [Live Playground](https://qarar-docs.pages.dev/playground/) · [API Reference](https://qarar-docs.pages.dev/api/sdk/)**
 

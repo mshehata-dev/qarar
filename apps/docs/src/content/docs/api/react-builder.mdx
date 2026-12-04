@@ -7,8 +7,9 @@ import { Tabs, TabItem, Card, CardGrid } from '@astrojs/starlight/components';
 
 `@qarar/react-builder` provides a visual rule authoring component (`<RuleBuilder />`) designed for embedding into internal admin portals, SaaS dashboards, and workflow editors.
 
-> [!NOTE]
-> This component powers the [Interactive Studio](/playground/) and is maintained as an internal workspace package.
+:::note
+This component powers the [Interactive Studio](/playground/) and is maintained as an internal workspace package.
+:::
 
 ---
 
@@ -18,21 +19,8 @@ The `<RuleBuilder />` is a fully controlled React component:
 
 ```tsx
 import React, { useState } from "react";
-import { RuleBuilder, type FieldDefinition } from "@qarar/react-builder";
+import { RuleBuilder } from "@qarar/react-builder";
 import type { RuleNode } from "@qarar/spec";
-
-// 1. Define fields available for non-engineers to pick from
-const AVAILABLE_FIELDS: FieldDefinition[] = [
-  { path: "customer.age", label: "Customer Age", type: "number" },
-  { 
-    path: "customer.tier", 
-    label: "Customer Tier", 
-    type: "enum", 
-    options: ["bronze", "silver", "gold", "vip"] 
-  },
-  { path: "cart.total", label: "Cart Subtotal ($)", type: "number" },
-  { path: "customer.isVerified", label: "ID Verified", type: "boolean" },
-];
 
 export function AdminRuleEditor() {
   const [ruleRoot, setRuleRoot] = useState<RuleNode>({
@@ -51,7 +39,6 @@ export function AdminRuleEditor() {
       <h2 className="text-xl font-bold mb-4">Edit Promotional Rule</h2>
       
       <RuleBuilder
-        fields={AVAILABLE_FIELDS}
         value={ruleRoot}
         onChange={(updatedNode) => {
           setRuleRoot(updatedNode);
@@ -63,6 +50,8 @@ export function AdminRuleEditor() {
 }
 ```
 
+Users can type any dot-notation field path directly into the field text input (e.g., `customer.age`, `cart.total`). You can also optionally pass `fields` (`FieldDefinition[]`) if you want to provide type metadata or enum hints.
+
 ---
 
 ## 2. Component Props
@@ -71,11 +60,12 @@ export function AdminRuleEditor() {
 | :--- | :--- | :---: | :--- |
 | **`value`** | `Rule \| RuleNode` | Yes | The current rule or root node to render and edit. |
 | **`onChange`** | `(node: RuleNode) => void` | Yes | Callback fired whenever a condition or gate is modified. |
-| **`fields`** | `FieldDefinition[]` | Yes | List of fields users are allowed to choose from. |
+| **`fields`** | `FieldDefinition[]` | No | Optional field definitions for type inference and enum value hints. |
+| **`theme`** | `QararTheme` | No | Optional CSS variable tokens for custom styling. |
 
 ---
 
-## 4. Visual Decision Table Builder (`<DecisionTableBuilder />`)
+## 3. Visual Decision Table Builder (`<DecisionTableBuilder />`)
 
 Visual authoring for multi-case switch matrices (`DecisionTable`):
 

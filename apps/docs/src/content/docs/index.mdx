@@ -1,9 +1,13 @@
 ---
-title: "Zero-Deploy Dynamic Business Rules in JSON"
-description: "Dynamic business rules in JSON. Zero server redeploys."
+title: "Dynamic Business Rules in JSON"
+description: "Dynamic business rules in JSON without server deployments."
 template: splash
+head:
+  - tag: title
+    content: Qarar Docs
 hero:
-  tagline: "Decouple business logic from application code. Store rules in your database, evaluate in memory, or compile directly to SQL and MongoDB queries."
+  title: 'Dynamic Business Rules in <span class="qarar-json-gradient">JSON</span>'
+  tagline: "Decouple business logic from application code. Store rules in your database, update them without deployments, evaluate in memory, or compile directly to SQL and MongoDB queries."
   actions:
     - text: "Get Started"
       link: /getting-started/quickstart/
@@ -11,14 +15,14 @@ hero:
       variant: primary
     - text: "Try Playground"
       link: /playground/
-      icon: external
+      variant: secondary
     - text: "GitHub"
       link: https://github.com/mshehata-dev/qarar
       icon: external
       variant: minimal
 ---
 
-import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { Card, CardGrid, LinkCard, Tabs, TabItem } from '@astrojs/starlight/components';
 import ArchitectureInfographic from '../../components/ArchitectureInfographic';
 
 <ArchitectureInfographic />
@@ -39,18 +43,58 @@ Qarar treats business rules as portable, technology-agnostic JSON trees. Store r
 
 ## How It Works
 
-Define a rule using the fluent builder (or load pre-stored JSON AST from your database), evaluate against input data, and receive a boolean verdict with failure triage:
+Every Qarar rule is a **portable JSON AST** that you can store in any database (PostgreSQL `jsonb`, MongoDB, Redis) and evaluate anywhere — or build in TypeScript with `rule()`:
+
+<Tabs>
+  <TabItem label="JSON AST (Stored in DB)">
+    ```json
+    {
+      "id": "loyalty-discount-v1",
+      "name": "Loyalty Checkout Discount",
+      "version": "1",
+      "root": {
+        "type": "and",
+        "conditions": [
+          {
+            "type": "in",
+            "left": { "type": "field", "path": "user.tier" },
+            "right": {
+              "type": "array",
+              "values": [
+                { "type": "string", "value": "gold" },
+                { "type": "string", "value": "vip" }
+              ]
+            }
+          },
+          {
+            "type": "gte",
+            "left": { "type": "field", "path": "cart.total" },
+            "right": { "type": "number", "value": 100 }
+          }
+        ]
+      }
+    }
+    ```
+  </TabItem>
+  <TabItem label="TypeScript Builder">
+    ```ts
+    import { rule } from "@qarar/sdk";
+
+    const loyaltyDiscount = rule("Loyalty Checkout Discount")
+      .id("loyalty-discount-v1")
+      .where("user.tier").in(["gold", "vip"])
+      .and("cart.total").gte(100)
+      .build();
+    ```
+  </TabItem>
+</Tabs>
+
+Load the JSON rule from your database (or pass the built rule) and evaluate it against incoming data:
 
 ```ts
-import { checkRule, rule } from "@qarar/sdk";
+import { checkRule } from "@qarar/sdk";
 
-// 1. Define rule (or load JSON AST from your database)
-const loyaltyDiscount = rule("Loyalty Checkout Discount")
-  .where("user.tier").in(["gold", "vip"])
-  .and("cart.total").gte(100)
-  .build();
-
-// 2. Evaluate incoming payload
+// Load JSON rule from DB / API / cache, then evaluate
 const { result, reasons } = checkRule(loyaltyDiscount, {
   user: { tier: "bronze" },
   cart: { total: 150 }
@@ -96,12 +140,12 @@ console.log(reasons); // ['user.tier: "bronze" is not in [gold, vip]']
   />
   <LinkCard
     title="Core Concepts"
-    description="Deep dive into the AST specification, rule engine, and query pushdown compilers."
-    href="/concepts/ast-specification/"
+    description="Deep dive into the rule engine, decision tables, and query pushdown compilers."
+    href="/concepts/engine-and-evaluation/"
   />
   <LinkCard
     title="Production Recipes"
     description="Practical patterns for SaaS entitlements, fraud gates, e-commerce discounts, and database rules."
-    href="/recipes/dynamic-db-rules/"
+    href="/recipes/database-storage/"
   />
 </CardGrid>

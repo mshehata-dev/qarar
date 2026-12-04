@@ -135,5 +135,6 @@ Qarar compilers translate ASTs in sub-microsecond time with zero dependencies:
 | **`compileToSQL`** | SQL WHERE clause string | **639,652 compiles/s** | **1.56 µs** |
 | **`compileToMongo`** | MongoDB query filter object | **1,339,871 compiles/s** | **0.75 µs** |
 
-> [!TIP]
-> Because compiling takes less than 2 microseconds, you can safely compile dynamic rules on every incoming API request without caching or measurable latency impact.
+:::tip
+Because compiling takes less than 2 microseconds, you can safely compile dynamic rules on every incoming API request without caching or measurable latency impact.
+:::

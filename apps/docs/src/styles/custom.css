@@ -83,15 +83,20 @@ html[data-theme='light'] {
   border-radius: 6px;
 }
 
+/* Unify Hero & CTA button geometry */
+.sl-link-button.primary,
+.sl-link-button.secondary {
+  border-radius: 8px !important;
+  font-weight: 500;
+  transition: all 0.15s ease;
+}
+
 /* Primary buttons */
 .sl-link-button.primary {
   background-color: var(--qarar-primary) !important;
   border-color: var(--qarar-primary) !important;
   color: #ffffff !important;
-  font-weight: 500;
-  border-radius: 6px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  transition: all 0.15s ease;
 }
 
 .sl-link-button.primary:hover {
@@ -99,6 +104,19 @@ html[data-theme='light'] {
   border-color: var(--qarar-primary-hover) !important;
   color: #ffffff !important;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+/* Sharper active tab differentiation */
+starlight-tabs [role='tab'][aria-selected='true'] {
+  background-color: var(--qarar-surface-2) !important;
+  color: var(--qarar-text) !important;
+  border-radius: 6px 6px 0 0;
+}
+
+/* Crisp dark-mode card borders */
+:root[data-theme='dark'] .card,
+html[data-theme='dark'] .card {
+  border-color: rgba(148, 163, 184, 0.22) !important;
 }
 
 /* Table of contents active item */
@@ -180,6 +198,71 @@ starlight-toc a:hover {
   margin-bottom: 2rem;
   width: 100%;
   max-width: 100%;
+}
+
+/* Creative Mobile/Tablet Workspace Switcher for Playground */
+.qarar-pg-mobile-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background-color: var(--qarar-surface-2);
+  border: 1px solid var(--qarar-border);
+  position: sticky;
+  top: calc(var(--sl-nav-height, 3.5rem) + 8px);
+  z-index: 20;
+  backdrop-filter: blur(8px);
+}
+
+.qarar-pg-mobile-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 7px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: transparent;
+  color: var(--qarar-text-muted);
+  transition: all 0.15s ease;
+}
+
+.qarar-pg-mobile-tab.active {
+  background-color: var(--qarar-surface);
+  color: var(--qarar-text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.qarar-pg-workspace {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.qarar-pg-workspace > div {
+  min-width: 0;
+}
+
+@media (max-width: 959px) {
+  .qarar-pg-pane-hidden-mobile {
+    display: none !important;
+  }
+}
+
+@media (min-width: 960px) {
+  .qarar-pg-mobile-tabs {
+    display: none !important;
+  }
+
+  .qarar-pg-workspace {
+    grid-template-columns: 1.15fr 0.85fr;
+  }
 }
 
 /* Explicitly disable Starlight markdown typography margins inside not-content */
@@ -403,5 +486,199 @@ starlight-toc a:hover {
 .starlight-aside--danger {
   border-color: var(--qarar-fail-border) !important;
   background-color: var(--qarar-fail-bg) !important;
+}
+
+/* Full-width centered Hero with Animated SVG Decision Flow */
+.content-panel:has(.qarar-hero-stage) {
+  padding-top: 0 !important;
+}
+
+.qarar-hero-stage {
+  position: relative;
+  overflow: hidden;
+  width: 100vw;
+  max-width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  padding: clamp(3rem, 7vw, 5.5rem) clamp(1.25rem, 4vw, 3rem);
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--sl-color-hairline);
+}
+
+.qarar-hero-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.qarar-grid-line {
+  stroke: rgba(15, 23, 42, 0.045);
+}
+
+:root[data-theme='dark'] .qarar-grid-line,
+html[data-theme='dark'] .qarar-grid-line {
+  stroke: rgba(148, 163, 184, 0.06);
+}
+
+.qarar-wire-muted {
+  stroke: rgba(100, 116, 139, 0.22);
+  stroke-width: 1.5;
+}
+
+:root[data-theme='dark'] .qarar-wire-muted,
+html[data-theme='dark'] .qarar-wire-muted {
+  stroke: rgba(148, 163, 184, 0.16);
+}
+
+.qarar-wire-clean-emerald {
+  stroke: rgba(5, 150, 105, 0.24);
+  stroke-width: 1.75;
+}
+
+.qarar-wire-clean-blue {
+  stroke: rgba(37, 99, 235, 0.24);
+  stroke-width: 1.75;
+}
+
+.qarar-chaos-labels text {
+  fill: rgba(100, 116, 139, 0.42);
+}
+
+:root[data-theme='dark'] .qarar-chaos-labels text,
+html[data-theme='dark'] .qarar-chaos-labels text {
+  fill: rgba(148, 163, 184, 0.35);
+}
+
+.qarar-diamond {
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: qarar-diamond-pulse 3.6s ease-in-out infinite;
+}
+
+.qarar-diamond-emerald {
+  fill: rgba(16, 185, 129, 0.22);
+  stroke: #10b981;
+}
+
+.qarar-diamond-blue {
+  fill: rgba(59, 130, 246, 0.22);
+  stroke: #3b82f6;
+  animation-delay: 1.8s;
+}
+
+.qarar-node-emerald {
+  fill: #10b981;
+}
+
+.qarar-node-blue {
+  fill: #3b82f6;
+}
+
+/* Animated signal pulses flowing from left chaos -> center -> right structured decision nodes */
+.qarar-pulse {
+  stroke-dasharray: 85 720;
+  stroke-dashoffset: 805;
+  animation: qarar-flow 4.8s linear infinite;
+}
+
+.qarar-pulse-1 { animation-duration: 4.5s; animation-delay: 0s; }
+.qarar-pulse-2 { animation-duration: 5.2s; animation-delay: -1.4s; }
+.qarar-pulse-3 { animation-duration: 4.9s; animation-delay: -2.8s; }
+.qarar-pulse-4 { animation-duration: 5.6s; animation-delay: -0.7s; }
+
+.qarar-pulse-right-1 { animation-duration: 4.2s; animation-delay: -0.5s; }
+.qarar-pulse-right-2 { animation-duration: 4.8s; animation-delay: -2.1s; }
+.qarar-pulse-right-3 { animation-duration: 4.6s; animation-delay: -1.2s; }
+.qarar-pulse-right-4 { animation-duration: 5.0s; animation-delay: -3.0s; }
+
+@keyframes qarar-flow {
+  0% {
+    stroke-dashoffset: 805;
+  }
+  100% {
+    stroke-dashoffset: -160;
+  }
+}
+
+@keyframes qarar-diamond-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+/* Radial vignette keeps centered Hero text crisp over animated wires */
+.qarar-hero-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 52% 72% at 50% 50%,
+    var(--sl-color-bg) 35%,
+    color-mix(in srgb, var(--sl-color-bg) 82%, transparent) 68%,
+    transparent 100%
+  );
+}
+
+.qarar-hero-stage .hero {
+  position: relative;
+  z-index: 2;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  margin: 0 auto !important;
+  max-width: 740px !important;
+}
+
+.qarar-hero-stage .hero > .sl-flex {
+  align-items: center !important;
+  text-align: center !important;
+}
+
+.qarar-hero-stage .hero .actions {
+  justify-content: center !important;
+}
+
+@media (max-width: 49.99rem) {
+  .qarar-hero-vignette {
+    background: radial-gradient(
+      ellipse 85% 80% at 50% 50%,
+      var(--sl-color-bg) 45%,
+      color-mix(in srgb, var(--sl-color-bg) 85%, transparent) 80%,
+      color-mix(in srgb, var(--sl-color-bg) 55%, transparent) 100%
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qarar-pulse,
+  .qarar-diamond {
+    animation: none !important;
+  }
+}
+
+.qarar-json-gradient {
+  background: linear-gradient(135deg, #059669 0%, #2563eb 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+:root[data-theme='dark'] .qarar-json-gradient,
+html[data-theme='dark'] .qarar-json-gradient {
+  background: linear-gradient(135deg, #10b981 0%, #60a5fa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
 }
 

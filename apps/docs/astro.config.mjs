@@ -93,12 +93,60 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'Qarar',
+      favicon: '/favicon.svg',
+      components: {
+        Hero: './src/components/CustomHero.astro',
+      },
       logo: {
         src: './src/assets/logo.svg',
         alt: 'Qarar Logo',
         replacesTitle: false,
       },
-      description: 'Zero-deploy dynamic business rules in JSON with in-memory evaluation and database pushdown.',
+      description: 'Dynamic business rules in JSON without server deployments. Store rules in your database, evaluate in memory, or compile to SQL and MongoDB.',
+      head: [
+        {
+          tag: 'meta',
+          attrs: {
+            property: 'og:site_name',
+            content: 'Qarar',
+          },
+        },
+        {
+          tag: 'meta',
+          attrs: {
+            property: 'og:image',
+            content: `${site}/og-banner.jpg`,
+          },
+        },
+        {
+          tag: 'meta',
+          attrs: {
+            property: 'og:image:alt',
+            content: 'Qarar — Clean Business Rules. Zero Redeploys.',
+          },
+        },
+        {
+          tag: 'meta',
+          attrs: {
+            name: 'twitter:card',
+            content: 'summary_large_image',
+          },
+        },
+        {
+          tag: 'meta',
+          attrs: {
+            name: 'twitter:image',
+            content: `${site}/og-banner.jpg`,
+          },
+        },
+        {
+          tag: 'meta',
+          attrs: {
+            name: 'twitter:image:alt',
+            content: 'Qarar — Clean Business Rules. Zero Redeploys.',
+          },
+        },
+      ],
       social: {
         github: 'https://github.com/mshehata-dev/qarar',
       },

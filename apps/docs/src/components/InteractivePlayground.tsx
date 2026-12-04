@@ -334,6 +334,7 @@ export default function InteractivePlayground() {
   const [pushdownTab, setPushdownTab] = useState<"sql" | "mongo">("sql");
   const [sqlStyle, setSqlStyle] = useState<"snake" | "quote" | "path">("snake");
   const [copied, setCopied] = useState<string | null>(null);
+  const [mobilePane, setMobilePane] = useState<"editor" | "output">("editor");
   const [showNewRuleMenu, setShowNewRuleMenu] = useState(false);
   const newRuleMenuRef = useRef<HTMLDivElement>(null);
 
@@ -668,9 +669,10 @@ console.log(decision.result); // ${singleRuleResult?.result ?? false}`;
                 style={{
                   position: "absolute",
                   top: "calc(100% + 4px)",
-                  right: 0,
+                  left: 0,
                   zIndex: 100,
                   minWidth: "260px",
+                  maxWidth: "calc(100vw - 2rem)",
                   backgroundColor: "var(--qarar-surface-2)",
                   border: "1px solid var(--qarar-border)",
                   borderRadius: "8px",
@@ -747,11 +749,49 @@ console.log(decision.result); // ${singleRuleResult?.result ?? false}`;
         </div>
       </div>
 
-      {/* Main Studio 2-Column Workspace */}
-      <div style={{ display: "grid", gridTemplateColumns: "1.15fr 0.85fr", gap: "16px", alignItems: "start" }}>
+      {/* Mobile Sticky View Switcher (visible < 960px) */}
+      <div className="qarar-pg-mobile-tabs" role="tablist" aria-label="Playground workspace view">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobilePane === "editor"}
+          onClick={() => setMobilePane("editor")}
+          className={`qarar-pg-mobile-tab ${mobilePane === "editor" ? "active" : ""}`}
+        >
+          <span>Rule Editor</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobilePane === "output"}
+          onClick={() => setMobilePane("output")}
+          className={`qarar-pg-mobile-tab ${mobilePane === "output" ? "active" : ""}`}
+        >
+          <span>Test & Output</span>
+          {!isDecision && singleRuleResult && (
+            <span
+              style={{
+                fontSize: "0.68rem",
+                fontWeight: 700,
+                padding: "1px 6px",
+                borderRadius: "9999px",
+                backgroundColor: singleRuleResult.result ? "var(--qarar-pass-bg)" : "var(--qarar-fail-bg)",
+                color: singleRuleResult.result ? "var(--qarar-pass)" : "var(--qarar-fail)",
+                border: `1px solid ${singleRuleResult.result ? "var(--qarar-pass-border)" : "var(--qarar-fail-border)"}`,
+              }}
+            >
+              {singleRuleResult.result ? "Pass" : "Fail"}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {/* Main Studio 2-Column Workspace (1-Column tabbed on mobile) */}
+      <div className="qarar-pg-workspace">
         
         {/* Left Column: Logic Authoring */}
         <div
+          className={mobilePane !== "editor" ? "qarar-pg-pane-hidden-mobile" : ""}
           style={{
             border: "1px solid var(--qarar-border)",
             borderRadius: "8px",
@@ -765,12 +805,14 @@ console.log(decision.result); // ${singleRuleResult?.result ?? false}`;
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
+              flexWrap: "wrap",
+              gap: "8px",
               padding: "8px 12px",
               borderBottom: "1px solid var(--qarar-border)",
               backgroundColor: "var(--qarar-surface-2)",
             }}
           >
-            <span style={{ fontSize: "0.82rem", fontWeight: 600, color: "var(--qarar-text)" }}>
+            <span style={{ fontSize: "0.82rem", fontWeight: 600, color: "var(--qarar-text)", whiteSpace: "nowrap" }}>
               Rule Logic
             </span>
 
@@ -967,7 +1009,10 @@ console.log(decision.result); // ${singleRuleResult?.result ?? false}`;
         </div>
 
         {/* Right Column: Live Evaluation & Pushdown Queries */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+        <div
+          className={mobilePane !== "output" ? "qarar-pg-pane-hidden-mobile" : ""}
+          style={{ display: "flex", flexDirection: "column", gap: "14px" }}
+        >
           
           {/* Card 1: Live Evaluation & Input Payload */}
           <div
@@ -1159,13 +1204,15 @@ console.log(decision.result); // ${singleRuleResult?.result ?? false}`;
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
+                  flexWrap: "wrap",
+                  gap: "8px",
                   padding: "8px 12px",
                   borderBottom: "1px solid var(--qarar-border)",
                   backgroundColor: "var(--qarar-surface-2)",
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                  <span style={{ fontSize: "0.82rem", fontWeight: 600, color: "var(--qarar-text)" }}>
+                  <span style={{ fontSize: "0.82rem", fontWeight: 600, color: "var(--qarar-text)", whiteSpace: "nowrap" }}>
                     Database Pushdown
                   </span>
                 </div>

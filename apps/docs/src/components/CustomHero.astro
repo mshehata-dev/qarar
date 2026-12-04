@@ -1,0 +1,149 @@
+---
+import Default from '@astrojs/starlight/components/Hero.astro';
+---
+
+<div class="qarar-hero-stage">
+  <svg
+    class="qarar-hero-svg"
+    viewBox="0 0 1440 520"
+    preserveAspectRatio="xMidYMid slice"
+    aria-hidden="true"
+  >
+    <defs>
+      <!-- Subtle architectural grid -->
+      <pattern id="qarar-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+        <path
+          d="M 48 0 L 0 0 0 48"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1"
+          class="qarar-grid-line"
+        />
+      </pattern>
+
+      <!-- Glow filters for signal pulses and decision diamonds -->
+      <filter id="qarar-glow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="4" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+
+      <linearGradient id="qarar-emerald" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#059669" stop-opacity="0.15" />
+        <stop offset="50%" stop-color="#10b981" stop-opacity="0.9" />
+        <stop offset="100%" stop-color="#059669" stop-opacity="0.4" />
+      </linearGradient>
+
+      <linearGradient id="qarar-blue" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#2563eb" stop-opacity="0.15" />
+        <stop offset="50%" stop-color="#3b82f6" stop-opacity="0.9" />
+        <stop offset="100%" stop-color="#2563eb" stop-opacity="0.4" />
+      </linearGradient>
+    </defs>
+
+    <!-- Background Grid -->
+    <rect width="1440" height="520" fill="url(#qarar-grid)" />
+
+    <!-- LEFT SIDE: Tangled / Chaotic if-else paths converging toward center -->
+    <g fill="none" stroke-linecap="round">
+      <!-- Base muted tangled wires -->
+      <path d="M -20 95 C 120 40, 140 210, 260 150 C 360 100, 390 250, 520 220" class="qarar-wire-muted" />
+      <path d="M -20 185 C 90 260, 180 70, 290 195 C 370 285, 420 175, 520 245" class="qarar-wire-muted" />
+      <path d="M -20 315 C 110 220, 170 400, 280 285 C 370 190, 420 310, 520 270" class="qarar-wire-muted" />
+      <path d="M -20 420 C 130 460, 190 290, 310 350 C 400 395, 440 285, 520 295" class="qarar-wire-muted" />
+
+      <!-- Animated signal pulses flowing along tangled left paths -->
+      <path
+        d="M -20 95 C 120 40, 140 210, 260 150 C 360 100, 390 250, 520 220"
+        stroke="url(#qarar-emerald)"
+        stroke-width="2.2"
+        class="qarar-pulse qarar-pulse-1"
+      />
+      <path
+        d="M -20 185 C 90 260, 180 70, 290 195 C 370 285, 420 175, 520 245"
+        stroke="url(#qarar-blue)"
+        stroke-width="2.2"
+        class="qarar-pulse qarar-pulse-2"
+      />
+      <path
+        d="M -20 315 C 110 220, 170 400, 280 285 C 370 190, 420 310, 520 270"
+        stroke="url(#qarar-emerald)"
+        stroke-width="2.2"
+        class="qarar-pulse qarar-pulse-3"
+      />
+      <path
+        d="M -20 420 C 130 460, 190 290, 310 350 C 400 395, 440 285, 520 295"
+        stroke="url(#qarar-blue)"
+        stroke-width="2.2"
+        class="qarar-pulse qarar-pulse-4"
+      />
+    </g>
+
+    <!-- Subtle "if/else" code tokens floating on the left chaos -->
+    <g class="qarar-chaos-labels" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">
+      <text x="58" y="84">if / else</text>
+      <text x="155" y="275">if / else</text>
+      <text x="82" y="395">else if</text>
+    </g>
+
+    <!-- RIGHT SIDE: Clean, structured decision rails converging into Decision Diamonds -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Structured base rails -->
+      <path d="M 920 210 L 1120 210 L 1175 150 L 1280 150 L 1320 190 L 1460 190" class="qarar-wire-clean-emerald" />
+      <path d="M 920 245 L 1210 245 L 1260 205 L 1320 205" class="qarar-wire-clean-emerald" />
+      <path d="M 920 275 L 1210 275 L 1260 315 L 1320 315" class="qarar-wire-clean-blue" />
+      <path d="M 920 310 L 1120 310 L 1175 370 L 1280 370 L 1320 330 L 1460 330" class="qarar-wire-clean-blue" />
+
+      <!-- Animated signal pulses along clean right rails -->
+      <path
+        d="M 920 210 L 1120 210 L 1175 150 L 1280 150 L 1320 190 L 1460 190"
+        stroke="#10b981"
+        stroke-width="2.4"
+        filter="url(#qarar-glow)"
+        class="qarar-pulse qarar-pulse-right-1"
+      />
+      <path
+        d="M 920 245 L 1210 245 L 1260 205 L 1320 205"
+        stroke="#10b981"
+        stroke-width="2.2"
+        class="qarar-pulse qarar-pulse-right-2"
+      />
+      <path
+        d="M 920 275 L 1210 275 L 1260 315 L 1320 315"
+        stroke="#3b82f6"
+        stroke-width="2.2"
+        class="qarar-pulse qarar-pulse-right-3"
+      />
+      <path
+        d="M 920 310 L 1120 310 L 1175 370 L 1280 370 L 1320 330 L 1460 330"
+        stroke="#3b82f6"
+        stroke-width="2.4"
+        filter="url(#qarar-glow)"
+        class="qarar-pulse qarar-pulse-right-4"
+      />
+    </g>
+
+    <!-- Glowing Decision Diamond Nodes on the Right -->
+    <g filter="url(#qarar-glow)">
+      <!-- Main Decision Diamond -->
+      <polygon
+        points="1320,174 1344,198 1320,222 1296,198"
+        class="qarar-diamond qarar-diamond-emerald"
+      />
+      <polygon
+        points="1320,298 1344,322 1320,346 1296,322"
+        class="qarar-diamond qarar-diamond-blue"
+      />
+      <!-- Small junction nodes -->
+      <circle cx="1120" cy="210" r="4.5" class="qarar-node-emerald" />
+      <circle cx="1120" cy="310" r="4.5" class="qarar-node-blue" />
+    </g>
+  </svg>
+
+  <!-- Soft radial vignette behind centered text for crisp readability -->
+  <div class="qarar-hero-vignette" aria-hidden="true"></div>
+
+  <Default {...Astro.props} />
+</div>
